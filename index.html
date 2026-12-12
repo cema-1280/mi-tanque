@@ -10,15 +10,17 @@
 <link rel="icon" href="icon-192.png">
 <title>Mi Tanque · ingresos variables</title>
 <style>
-  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d2321;--mute:#6b7370;--line:#e3e1db;--pri:#1f4e46;--pri2:#2f7a6c;--warn:#b5651d;--bad:#a33a2b;--ok:#2f7a4a}
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1d2321;--mute:#6b7370;--line:#e3e1db;--pri:#1f4e46;--pri2:#2f7a6c;--warn:#b5651d;--bad:#a33a2b;--ok:#2f7a4a;
+    --nec:#2f6f9f;--des:#b5651d;--cul:#6b4fa0;--ext:#5f6b66}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:76px}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
   header{background:var(--pri);color:#fff;padding:14px 16px 12px}
   header h1{margin:0;font-size:18px}
   header small{opacity:.8}
   main{padding:12px;max-width:640px;margin:0 auto}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
   .card h2{font-size:15px;margin:0 0 10px}
+  .card h3{font-size:13px;margin:12px 0 4px;color:var(--mute);font-weight:600}
   .big{font-size:26px;font-weight:700}
   .mute{color:var(--mute);font-size:13px}
   .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -26,7 +28,8 @@
   .bar{height:8px;background:#ecebe6;border-radius:6px;overflow:hidden;margin-top:4px}
   .bar>i{display:block;height:100%;background:var(--pri2)}
   label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-  input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
+  input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;font-family:inherit}
+  textarea{min-height:70px}
   button{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:12px 14px;font-size:15px;font-weight:600;width:100%;margin-top:12px}
   button.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
   button.small{width:auto;padding:6px 10px;font-size:13px;margin:0}
@@ -39,12 +42,24 @@
   .pill.h{background:#fbe7d6;color:var(--warn)}
   .alert{border-left:4px solid var(--warn);background:#fff8f0}
   .alert.bad{border-left-color:var(--bad);background:#fdf1ef}
+  .alert.ok{border-left-color:var(--pri2);background:#f0f7f5}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .chk{display:flex;align-items:center;gap:8px;margin-top:10px}
   .chk input{width:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
   td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
   td.n,th.n{text-align:right}
+  .monto{font-size:30px;font-weight:700;text-align:center;padding:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{width:auto;margin:0;padding:10px 12px;font-size:14px;font-weight:600;border-radius:20px;background:#fff;border:2px solid currentColor}
+  .card h3.g-nec,.card h3.g-des,.card h3.g-cul,.card h3.g-ext{color:currentColor}
+  .g-nec{color:var(--nec)}.g-des{color:var(--des)}.g-cul{color:var(--cul)}.g-ext{color:var(--ext)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;background:currentColor}
+  details summary{cursor:pointer;color:var(--pri);font-size:14px;margin-top:12px}
+  #toast{position:fixed;left:12px;right:12px;bottom:84px;max-width:616px;margin:0 auto;background:#1d2321;color:#fff;border-radius:10px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:14px;z-index:9}
+  #toast button{width:auto;margin:0;background:none;color:#7fc4b4;padding:4px 8px}
+  .q{font-weight:600;margin-top:12px}
+  .compromiso{font-style:italic}
 </style>
 </head>
 <body>
@@ -53,6 +68,7 @@
 
 <!-- INICIO -->
 <section class="tab on" id="t-inicio">
+  <div id="rituales"></div>
   <div id="alertas"></div>
   <div class="card">
     <h2>Tanque (ingresos aún sin usar)</h2>
@@ -62,20 +78,42 @@
     <button class="sec" id="b-excedente">Repartir excedente a mis metas</button>
   </div>
   <div class="card">
-    <h2>Sueldo disponible este mes</h2>
+    <h2>Disponible para gastar este mes</h2>
     <div class="big" id="v-disp">$0</div>
     <div class="mute" id="v-disp-det"></div>
+    <h3>Gasto del mes por tipo (Kakebo)</h3>
+    <div id="v-grupos"></div>
   </div>
   <div class="card">
     <h2>Gasto hormiga esta semana</h2>
     <div class="big" id="v-hormiga">$0</div>
     <div class="bar"><i id="bar-hormiga"></i></div>
     <div class="mute" id="v-hormiga-det"></div>
+    <div class="mute compromiso" id="v-compromiso"></div>
   </div>
   <div class="card">
     <h2>Bolsillos</h2>
     <div id="v-bolsillos"></div>
   </div>
+</section>
+
+<!-- GASTO (registro rápido) -->
+<section class="tab" id="t-gasto">
+  <div class="card">
+    <h2>Registrar un gasto</h2>
+    <div class="mute">1. Escribe el monto. 2. Toca la categoría. Listo.</div>
+    <input class="monto" type="number" inputmode="numeric" id="g-monto" placeholder="$0">
+    <div class="chk"><input type="checkbox" id="g-hormiga"><span>Es gasto hormiga (pequeño, no planeado)</span></div>
+    <div class="mute" id="g-auto"></div>
+    <div id="g-chips"></div>
+    <details>
+      <summary>Más opciones (nota, fecha, de dónde sale)</summary>
+      <label>Nota</label><input id="g-nota" placeholder="Ej: café con colegas">
+      <label>Fecha</label><input type="date" id="g-fecha">
+      <label>¿De dónde sale?</label><select id="g-origen"></select>
+    </details>
+  </div>
+  <div class="card"><h2>Últimos gastos</h2><div id="v-gastos"></div></div>
 </section>
 
 <!-- INGRESO -->
@@ -91,26 +129,15 @@
   </div>
 </section>
 
-<!-- GASTO -->
-<section class="tab" id="t-gasto">
-  <div class="card">
-    <h2>Registrar un gasto</h2>
-    <label>Monto (COP)</label><input type="number" inputmode="numeric" id="g-monto">
-    <label>Categoría</label><select id="g-cat"></select>
-    <label>Nota (opcional)</label><input id="g-nota" placeholder="Ej: café con colegas">
-    <label>¿De dónde sale?</label><select id="g-origen"></select>
-    <div class="chk"><input type="checkbox" id="g-hormiga"><span>Es gasto hormiga (pequeño, no planeado)</span></div>
-    <label>Fecha</label><input type="date" id="g-fecha">
-    <button id="b-gasto">Guardar gasto</button>
-  </div>
-  <div class="card"><h2>Últimos gastos</h2><div id="v-gastos"></div></div>
-</section>
-
 <!-- REPORTES -->
 <section class="tab" id="t-reportes">
   <div class="card">
     <h2>Resumen por mes</h2>
     <div id="v-resumen"></div>
+  </div>
+  <div class="card">
+    <h2>Mis cierres de mes</h2>
+    <div id="v-cierres"></div>
   </div>
   <div class="card">
     <h2>Exportar a Excel</h2>
@@ -119,10 +146,12 @@
     <button id="x-gastos">Gastos</button>
     <button id="x-mov">Movimientos (libro contable)</button>
     <button id="x-mes">Resumen mensual</button>
+    <button id="x-kakebo">Planes, revisiones y cierres (Kakebo)</button>
   </div>
   <div class="card alert">
     <h2>Copia de seguridad</h2>
     <p class="mute">Si borras los datos del navegador o cambias de teléfono, se pierde todo. Descarga una copia cada semana y guárdala en tu computador.</p>
+    <div class="mute" id="v-ultcopia"></div>
     <button class="sec" id="x-backup">Descargar copia completa</button>
     <label>Restaurar desde una copia</label><input type="file" id="x-restore" accept=".json">
   </div>
@@ -135,6 +164,7 @@
     <p class="mute">Lo que te pagas cada mes, pase lo que pase. Debe salir de tus meses flojos, no del promedio.</p>
     <label>Sueldo mensual (COP)</label><input type="number" inputmode="numeric" id="c-sueldo">
     <label>Tope semanal de gasto hormiga (COP)</label><input type="number" inputmode="numeric" id="c-hormiga">
+    <label>Un gasto de "Deseos" por debajo de este monto se marca solo como hormiga (COP)</label><input type="number" inputmode="numeric" id="c-umbral">
   </div>
   <div class="card">
     <h2>Reparto de cada ingreso</h2>
@@ -142,7 +172,7 @@
     <label>Meses de sueldo que el tanque guarda antes de soltar excedente</label><input type="number" id="c-colchon">
   </div>
   <div class="card">
-    <h2>Metas (reparto del excedente)</h2>
+    <h2>Metas (reparto del ahorro y del excedente)</h2>
     <p class="mute">Los % deben sumar 100. Si una meta se llena, su parte pasa a la siguiente de la lista.</p>
     <div id="c-metas"></div>
     <button class="sec" id="c-addmeta">Agregar meta</button>
@@ -153,26 +183,39 @@
 
 </main>
 
+<div id="toast"><span id="toast-txt"></span><button id="toast-undo">Deshacer</button></div>
+
 <nav>
   <a href="#" data-t="inicio" class="on"><b>◉</b>Inicio</a>
-  <a href="#" data-t="ingreso"><b>＋</b>Ingreso</a>
   <a href="#" data-t="gasto"><b>－</b>Gasto</a>
+  <a href="#" data-t="ingreso"><b>＋</b>Ingreso</a>
   <a href="#" data-t="reportes"><b>▤</b>Reportes</a>
   <a href="#" data-t="ajustes"><b>⚙</b>Ajustes</a>
 </nav>
 
 <script>
 const KEY='mitanque_v1';
-const CATS=['Vivienda','Servicios','Mercado','Transporte','Salud','Seguridad social','Cuota deuda','Comida fuera','Café y snacks','Domicilios','Suscripciones','Ropa','Ocio','Regalos','Otros'];
+// Las 4 categorías del Kakebo, cada una con subcategorías
+const GRUPOS=[
+  {id:'nec',nombre:'Necesidades',subs:['Vivienda','Servicios','Mercado','Transporte','Salud','Seguridad social','Cuota deuda']},
+  {id:'des',nombre:'Deseos',subs:['Comida fuera','Café y snacks','Domicilios','Ropa','Ocio','Suscripciones']},
+  {id:'cul',nombre:'Cultura',subs:['Libros','Cursos','Eventos culturales']},
+  {id:'ext',nombre:'Extras',subs:['Regalos','Reparaciones','Imprevistos','Otros']}
+];
+const grupoDe=cat=>{const g=GRUPOS.find(g=>g.subs.includes(cat));return g?g.id:'ext'};
+const nombreG=id=>(GRUPOS.find(g=>g.id===id)||{}).nombre||id;
+
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
 const hoy=()=>iso(new Date());
 const mes=f=>f.slice(0,7);
+const mesAnterior=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return iso(d).slice(0,7)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const DEF={
-  config:{version:1,desde:hoy(),sueldo:3500000,hormiga:150000,ss:10,colchon:1,
+  config:{version:1,desde:hoy(),sueldo:3500000,hormiga:150000,umbral:50000,ss:10,colchon:1,
     metas:[
       {id:'deuda',nombre:'Pagar deudas',pct:60,meta:8000000},
       {id:'viaje',nombre:'Viaje a Europa',pct:0,meta:0},
@@ -180,18 +223,36 @@ const DEF={
       {id:'inv',nombre:'Inversión en dólares',pct:0,meta:0}
     ]},
   historialConfig:[],
-  ingresos:[],gastos:[],movimientos:[]
+  ingresos:[],gastos:[],movimientos:[],
+  planes:[],revisiones:[],cierres:[],ultimaCopia:''
 };
 let D=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function load(){
+  let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d)d=JSON.parse(JSON.stringify(DEF));
+  // Migración: agrega lo nuevo sin tocar lo que ya registraste
+  for(const k of ['planes','revisiones','cierres'])if(!d[k])d[k]=[];
+  if(d.config.umbral==null)d.config.umbral=50000;
+  if(d.ultimaCopia==null)d.ultimaCopia='';
+  d.gastos.forEach(g=>{if(!g.grupo)g.grupo=grupoDe(g.categoria)});
+  return d;
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(D))}
 
-// Saldo de un bolsillo = entradas - salidas en el libro de movimientos
+// Libro contable: el saldo de un bolsillo = entradas - salidas
 function saldo(b){let s=0;for(const m of D.movimientos){if(m.destino===b)s+=m.monto;if(m.origen===b)s-=m.monto}return s}
 function mover(origen,destino,monto,fecha,concepto,ref){if(monto<=0)return;D.movimientos.push({id:uid(),fecha,origen,destino,monto:Math.round(monto),concepto,ref:ref||'',regla:D.config.version})}
 function nombreB(b){const m=D.config.metas.find(x=>x.id===b);if(m)return m.nombre;return {tanque:'Tanque',ss:'Seguridad social e impuestos',sueldo:'Sueldo disponible',externo:'Ingreso externo',gasto:'Gasto'}[b]||b}
 
-// Reparto de un ingreso
+// Reparte un monto del tanque entre las metas según sus %
+function repartir(monto,concepto,ref){
+  const c=D.config;let pend=monto;const asign={};
+  for(const m of c.metas.filter(m=>m.pct>0)){const quiere=monto*m.pct/100;const cupo=m.meta>0?Math.max(0,m.meta-saldo(m.id)):Infinity;const a=Math.min(quiere,cupo);asign[m.id]=a;pend-=a}
+  for(const m of c.metas){if(pend<=0.5)break;const cupo=m.meta>0?Math.max(0,m.meta-saldo(m.id)-(asign[m.id]||0)):Infinity;const a=Math.min(pend,cupo);asign[m.id]=(asign[m.id]||0)+a;pend-=a}
+  for(const id in asign)mover('tanque',id,asign[id],hoy(),concepto,ref);
+}
+
+// ---------- Ingresos ----------
 function previewIngreso(monto){const c=D.config;const ss=monto*c.ss/100;return{ss,tanque:monto-ss}}
 function registrarIngreso(){
   const monto=+$('i-monto').value;if(!monto)return alert('Escribe el monto');
@@ -202,113 +263,223 @@ function registrarIngreso(){
   mover('externo','tanque',p.tanque,f,'Ingreso al tanque',id);
   save();['i-monto','i-fuente','i-ret'].forEach(x=>$(x).value='');render();go('inicio');
 }
+
+// ---------- Sueldo y excedente ----------
 function pagarSueldo(){
   const m=mes(hoy());
+  if(!D.planes.find(p=>p.mes===m)&&!confirm('Kakebo: primero se fija el ahorro del mes y después se gasta. Aún no has fijado tu meta de ahorro de este mes. ¿Pagarte el sueldo de todas formas?'))return;
   if(D.movimientos.some(x=>x.concepto==='Sueldo mensual'&&mes(x.fecha)===m))return alert('Ya te pagaste el sueldo de este mes.');
   const t=saldo('tanque');const s=D.config.sueldo;
   if(t<s&&!confirm('El tanque tiene '+fmt(t)+' y tu sueldo es '+fmt(s)+'. ¿Pagarte solo lo que hay?'))return;
   mover('tanque','sueldo',Math.min(t,s),hoy(),'Sueldo mensual');save();render();
 }
 function repartirExcedente(){
-  const c=D.config;const reserva=c.sueldo*c.colchon;let ex=saldo('tanque')-reserva;
+  const c=D.config;const reserva=c.sueldo*c.colchon;const ex=saldo('tanque')-reserva;
   if(ex<=0)return alert('No hay excedente: el tanque debe guardar '+fmt(reserva)+' para el próximo sueldo.');
   if(!confirm('Se repartirán '+fmt(ex)+' entre tus metas. ¿Seguir?'))return;
-  // Reparto por %; si una meta se llena, lo que sobra pasa a las siguientes en orden
-  let pend=ex;const metas=c.metas.filter(m=>m.pct>0);
-  const asign={};
-  for(const m of metas){const quiere=ex*m.pct/100;const cupo=m.meta>0?Math.max(0,m.meta-saldo(m.id)):Infinity;const a=Math.min(quiere,cupo);asign[m.id]=a;pend-=a}
-  for(const m of c.metas){if(pend<=0)break;const cupo=m.meta>0?Math.max(0,m.meta-saldo(m.id)-(asign[m.id]||0)):Infinity;const a=Math.min(pend,cupo);asign[m.id]=(asign[m.id]||0)+a;pend-=a}
-  for(const id in asign)mover('tanque',id,asign[id],hoy(),'Reparto de excedente');
+  repartir(ex,'Reparto de excedente');save();render();
+}
+
+// ---------- Gastos (registro en 2 toques) ----------
+let ultimoGasto=null,toastT=null;
+function guardarGasto(cat){
+  const monto=+$('g-monto').value;if(!monto){$('g-monto').focus();return toast('Primero escribe el monto',false)}
+  const f=$('g-fecha').value||hoy();const origen=$('g-origen').value||'sueldo';const id=uid();const grupo=grupoDe(cat);
+  const auto=!$('g-hormiga').checked&&grupo==='des'&&monto<=D.config.umbral;
+  const hormiga=$('g-hormiga').checked||auto;
+  D.gastos.push({id,fecha:f,monto,categoria:cat,grupo,nota:$('g-nota').value.trim(),hormiga,origen});
+  mover(origen,'gasto',monto,f,'Gasto: '+cat,id);
+  save();ultimoGasto=id;
+  $('g-monto').value='';$('g-nota').value='';$('g-hormiga').checked=false;$('g-fecha').value=hoy();$('g-auto').textContent='';
+  render();toast('Guardado: '+fmt(monto)+' en '+cat+(hormiga?' (hormiga)':''),true);
+}
+function anularGasto(id,silencio){
+  const g=D.gastos.find(x=>x.id===id);if(!g||g.anulado)return;
+  if(!silencio&&!confirm('¿Anular este gasto? Queda registrado como corrección.'))return;
+  g.anulado=true;mover('gasto',g.origen,g.monto,hoy(),'Anulación de gasto',id);save();render();
+}
+function toast(txt,undo){
+  $('toast-txt').textContent=txt;$('toast-undo').style.display=undo?'block':'none';$('toast').style.display='flex';
+  clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.display='none',5000);
+}
+$('toast-undo').onclick=()=>{if(ultimoGasto)anularGasto(ultimoGasto,true);ultimoGasto=null;$('toast').style.display='none'};
+function actualizarAuto(){
+  const m=+$('g-monto').value;
+  $('g-auto').textContent=m&&m<=D.config.umbral&&!$('g-hormiga').checked?'Si eliges una categoría de Deseos, se marcará como hormiga (es menor a '+fmt(D.config.umbral)+').':'';
+}
+
+// ---------- Semanas ----------
+function lunes(d){d=new Date(d);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return iso(d)}
+function sumarDias(f,n){const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+const inicioSemana=()=>lunes(new Date());
+function gastosEntre(a,b){return D.gastos.filter(g=>!g.anulado&&g.fecha>=a&&g.fecha<b)}
+function datosSemana(ini){
+  const fin=sumarDias(ini,7);const G=gastosEntre(ini,fin);const H=G.filter(g=>g.hormiga);
+  const porCat={};H.forEach(g=>porCat[g.categoria]=(porCat[g.categoria]||0)+g.monto);
+  const top=Object.entries(porCat).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return{ini,fin,total:G.reduce((a,g)=>a+g.monto,0),hormiga:H.reduce((a,g)=>a+g.monto,0),n:H.length,top};
+}
+
+// ---------- Rituales Kakebo ----------
+function rituales(){
+  let h='';const m=mes(hoy());
+  // 1) Cierre del mes anterior con las 4 preguntas
+  const ma=mesAnterior();
+  const huboMovimiento=D.ingresos.some(i=>mes(i.fecha)===ma)||D.gastos.some(g=>!g.anulado&&mes(g.fecha)===ma);
+  if(huboMovimiento&&!D.cierres.find(c=>c.mes===ma)){
+    const r=resumenDe(ma);const plan=D.planes.find(p=>p.mes===ma);
+    h+='<div class="card alert ok"><h2>Cierre de '+nombreMes(ma)+'</h2><div class="mute">Las 4 preguntas del Kakebo. Los números ya están; la reflexión es tuya.</div>'+
+      '<div class="q">1. ¿Cuánto tenía?</div><div>'+fmt(r.ingresos)+' de ingresos en el mes</div>'+
+      '<div class="q">2. ¿Cuánto quería ahorrar?</div><div>'+(plan?fmt(plan.ahorro):'No fijaste meta ese mes')+' · apartaste realmente '+fmt(r.ahorrado)+'</div>'+
+      '<div class="q">3. ¿Cuánto gasté?</div><div>'+fmt(r.gastos)+'</div>'+GRUPOS.map(g=>'<div class="row g-'+g.id+'"><span><span class="dot"></span>'+g.nombre+'</span><b>'+fmt(r.grupos[g.id])+'</b></div>').join('')+
+      '<div class="mute">Gasto hormiga: '+fmt(r.hormiga)+' ('+r.pct_hormiga+'% del gasto)</div>'+
+      '<div class="q">4. ¿Cómo puedo mejorar?</div><textarea id="k-mejora" placeholder="Una acción concreta para este mes"></textarea>'+
+      '<button onclick="guardarCierre(\''+ma+'\')">Cerrar '+nombreMes(ma)+'</button></div>';
+  }
+  // 2) Meta de ahorro del mes, antes de gastar
+  const plan=D.planes.find(p=>p.mes===m);
+  if(!plan){
+    const prev=D.planes.length?D.planes[D.planes.length-1].ahorro:Math.round(D.config.sueldo*0.1/10000)*10000;
+    const ult=D.cierres.length?D.cierres[D.cierres.length-1]:null;
+    h+='<div class="card alert"><h2>Plan de '+nombreMes(m)+': ahorra antes de gastar</h2>'+
+      (ult&&ult.mejora?'<div class="mute compromiso">Lo que dijiste al cerrar el mes pasado: "'+esc(ult.mejora)+'"</div>':'')+
+      '<div class="q">¿Cuánto tengo?</div><div>Tanque: '+fmt(saldo('tanque'))+' · Sueldo fijo: '+fmt(D.config.sueldo)+'</div>'+
+      '<div class="q">¿Cuánto quiero ahorrar este mes?</div><input type="number" inputmode="numeric" id="k-ahorro" value="'+prev+'">'+
+      '<div class="mute">Se aparta ya del tanque hacia tus metas. Lo que quede es lo que puedes gastar.</div>'+
+      '<button onclick="guardarPlan()">Apartar mi ahorro ahora</button></div>';
+  }
+  // 3) Revisión semanal del gasto hormiga (semana pasada)
+  const semPasada=sumarDias(inicioSemana(),-7);
+  const hayDatos=D.gastos.some(g=>!g.anulado&&g.fecha<inicioSemana());
+  if(hayDatos&&!D.revisiones.find(r=>r.semana===semPasada)){
+    const s=datosSemana(semPasada);const s0=datosSemana(sumarDias(semPasada,-7));
+    const dif=s.hormiga-s0.hormiga;
+    h+='<div class="card alert"><h2>Revisión de la semana pasada</h2>'+
+      '<div>Gastaste '+fmt(s.total)+'. De eso, <b>'+fmt(s.hormiga)+'</b> fue hormiga ('+s.n+' gastos).</div>'+
+      (s0.hormiga||s0.total?'<div class="mute">'+(dif>0?'Subió '+fmt(dif):dif<0?'Bajó '+fmt(-dif):'Igual')+' frente a la semana anterior.</div>':'')+
+      '<div class="mute">A este ritmo son '+fmt(s.hormiga*4.3)+' al mes y '+fmt(s.hormiga*52)+' al año.</div>'+
+      (s.top.length?'<h3>Dónde se fue</h3>'+s.top.map(t=>'<div class="row"><span>'+t[0]+'</span><b>'+fmt(t[1])+'</b></div>').join(''):'')+
+      '<div class="q">¿Qué gasto hormiga vas a cortar esta semana?</div><textarea id="k-rev" placeholder="Ej: llevar almuerzo martes y jueves"></textarea>'+
+      '<button onclick="guardarRevision(\''+semPasada+'\','+Math.round(s.hormiga)+')">Guardar mi compromiso</button></div>';
+  }
+  return h;
+}
+function guardarPlan(){
+  const m=mes(hoy());const ahorro=+$('k-ahorro').value;if(ahorro<0||isNaN(ahorro))return alert('Escribe un monto válido');
+  const t=saldo('tanque');let real=Math.min(ahorro,Math.max(0,t));
+  if(ahorro>t&&!confirm('El tanque tiene '+fmt(t)+'. Se apartará eso ahora y tu sueldo de este mes podría quedar incompleto. ¿Seguir?'))return;
+  const id=uid();D.planes.push({id,mes:m,fecha:hoy(),ahorro,apartado:Math.round(real)});
+  if(real>0)repartir(real,'Ahorro del mes (Kakebo)',id);
+  save();render();toast('Ahorro de '+fmt(real)+' apartado. Lo demás es tu presupuesto.',false);
+}
+function guardarRevision(sem,horm){
+  const t=$('k-rev').value.trim();if(!t)return alert('Escribe una acción concreta. Esa es la parte que hace funcionar el método.');
+  D.revisiones.push({semana:sem,fecha:hoy(),hormiga:horm,compromiso:t});save();render();
+}
+function guardarCierre(ma){
+  const t=$('k-mejora').value.trim();if(!t)return alert('Escribe al menos una acción para mejorar.');
+  const r=resumenDe(ma);const plan=D.planes.find(p=>p.mes===ma);
+  D.cierres.push({mes:ma,fecha:hoy(),ingresos:r.ingresos,meta_ahorro:plan?plan.ahorro:0,ahorrado:r.ahorrado,gastos:r.gastos,necesidades:r.grupos.nec,deseos:r.grupos.des,cultura:r.grupos.cul,extras:r.grupos.ext,hormiga:r.hormiga,mejora:t});
   save();render();
 }
-function registrarGasto(){
-  const monto=+$('g-monto').value;if(!monto)return alert('Escribe el monto');
-  const f=$('g-fecha').value||hoy();const origen=$('g-origen').value;const id=uid();
-  D.gastos.push({id,fecha:f,monto,categoria:$('g-cat').value,nota:$('g-nota').value.trim(),hormiga:$('g-hormiga').checked,origen});
-  mover(origen,'gasto',monto,f,'Gasto: '+$('g-cat').value,id);
-  save();['g-monto','g-nota'].forEach(x=>$(x).value='');$('g-hormiga').checked=false;render();
-}
-function borrarGasto(id){
-  if(!confirm('¿Anular este gasto? Queda registrado como corrección.'))return;
-  const g=D.gastos.find(x=>x.id===id);g.anulado=true;
-  mover('gasto',g.origen,g.monto,hoy(),'Anulación de gasto',id);save();render();
-}
-function inicioSemana(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return iso(d)}
+function nombreMes(m){const n=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return n[+m.slice(5)-1]+' '+m.slice(0,4)}
 
+// ---------- Resúmenes ----------
+function resumenDe(m){
+  const G=D.gastos.filter(g=>!g.anulado&&mes(g.fecha)===m);const grupos={nec:0,des:0,cul:0,ext:0};
+  G.forEach(g=>grupos[g.grupo]=(grupos[g.grupo]||0)+g.monto);
+  const gastos=G.reduce((a,g)=>a+g.monto,0);const hormiga=G.filter(g=>g.hormiga).reduce((a,g)=>a+g.monto,0);
+  const ingresos=D.ingresos.filter(i=>mes(i.fecha)===m).reduce((a,i)=>a+i.monto,0);
+  const metas=D.config.metas.map(x=>x.id);
+  const ahorrado=D.movimientos.filter(x=>mes(x.fecha)===m&&x.origen==='tanque'&&metas.includes(x.destino)).reduce((a,x)=>a+x.monto,0);
+  return{mes:m,ingresos,gastos,grupos,hormiga,ahorrado,pct_hormiga:gastos?Math.round(hormiga/gastos*100):0};
+}
+function resumenMensual(){
+  const ms=new Set([...D.ingresos.map(i=>mes(i.fecha)),...D.gastos.map(g=>mes(g.fecha))]);
+  return [...ms].sort().reverse().map(m=>{const r=resumenDe(m);return{mes:m,ingresos:r.ingresos,gastos:r.gastos,necesidades:r.grupos.nec,deseos:r.grupos.des,cultura:r.grupos.cul,extras:r.grupos.ext,hormiga:r.hormiga,pct_hormiga:r.pct_hormiga,ahorrado:r.ahorrado}});
+}
+
+// ---------- Pantalla ----------
 function render(){
   const c=D.config;const t=saldo('tanque');
+  $('rituales').innerHTML=rituales();
   $('v-tanque').textContent=fmt(t);
   $('v-cobertura').textContent='Cubre '+(t/c.sueldo).toFixed(1)+' meses de sueldo ('+fmt(c.sueldo)+'/mes)';
-  const disp=saldo('sueldo');$('v-disp').textContent=fmt(disp);
-  const m=mes(hoy());const gm=D.gastos.filter(g=>!g.anulado&&mes(g.fecha)===m&&g.origen==='sueldo').reduce((a,g)=>a+g.monto,0);
-  $('v-disp-det').textContent='Gastado este mes desde el sueldo: '+fmt(gm);
-  const ini=inicioSemana();const hs=D.gastos.filter(g=>!g.anulado&&g.hormiga&&g.fecha>=ini).reduce((a,g)=>a+g.monto,0);
+  const m=mes(hoy());$('v-disp').textContent=fmt(saldo('sueldo'));
+  const r=resumenDe(m);const plan=D.planes.find(p=>p.mes===m);
+  $('v-disp-det').textContent='Gastado este mes: '+fmt(r.gastos)+(plan?' · Ahorro apartado: '+fmt(plan.apartado):' · Aún no fijas tu ahorro del mes');
+  $('v-grupos').innerHTML=GRUPOS.map(g=>{const v=r.grupos[g.id];const p=r.gastos?v/r.gastos*100:0;return '<div class="row g-'+g.id+'" style="display:block"><div style="display:flex;justify-content:space-between"><span><span class="dot"></span>'+g.nombre+'</span><b>'+fmt(v)+'</b></div><div class="bar"><i style="width:'+p+'%;background:currentColor"></i></div></div>'}).join('');
+  const hs=datosSemana(inicioSemana()).hormiga;
   $('v-hormiga').textContent=fmt(hs);
   const pct=Math.min(100,hs/c.hormiga*100);$('bar-hormiga').style.width=pct+'%';$('bar-hormiga').style.background=hs>c.hormiga?'var(--bad)':pct>75?'var(--warn)':'var(--pri2)';
   $('v-hormiga-det').textContent='Tope semanal: '+fmt(c.hormiga)+(hs>c.hormiga?' · te pasaste por '+fmt(hs-c.hormiga):' · te quedan '+fmt(c.hormiga-hs));
-  // bolsillos
+  const rev=D.revisiones[D.revisiones.length-1];
+  $('v-compromiso').textContent=rev?'Tu compromiso esta semana: "'+rev.compromiso+'"':'';
   let h='<div class="row"><span>Seguridad social e impuestos</span><b>'+fmt(saldo('ss'))+'</b></div>';
-  for(const mt of c.metas){const s=saldo(mt.id);h+='<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>'+mt.nombre+' <span class="pill">'+mt.pct+'%</span></span><b>'+fmt(s)+'</b></div>'+(mt.meta>0?'<div class="bar"><i style="width:'+Math.min(100,s/mt.meta*100)+'%"></i></div><div class="mute">Meta '+fmt(mt.meta)+'</div>':'')+'</div>'}
+  for(const mt of c.metas){const s=saldo(mt.id);h+='<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>'+esc(mt.nombre)+' <span class="pill">'+mt.pct+'%</span></span><b>'+fmt(s)+'</b></div>'+(mt.meta>0?'<div class="bar"><i style="width:'+Math.min(100,s/mt.meta*100)+'%"></i></div><div class="mute">Meta '+fmt(mt.meta)+'</div>':'')+'</div>'}
   $('v-bolsillos').innerHTML=h;
-  // alertas
   let a='';
   if(!D.ingresos.length)a+='<div class="card alert"><b>Empieza aquí:</b> revisa tus Ajustes y registra tu primer ingreso. Todo ingreso entra al tanque; tú te pagas un sueldo fijo desde ahí.</div>';
-  if(t<c.sueldo&&D.ingresos.length)a+='<div class="card alert bad">El tanque no alcanza para un sueldo completo. Este mes recorta gasto variable.</div>';
+  if(t<c.sueldo&&D.ingresos.length&&!D.movimientos.some(x=>x.concepto==='Sueldo mensual'&&mes(x.fecha)===m))a+='<div class="card alert bad">El tanque no alcanza para un sueldo completo. Este mes recorta gasto variable.</div>';
   if(c.metas.reduce((s,x)=>s+(+x.pct),0)!==100)a+='<div class="card alert">Los % de tus metas no suman 100. Ajústalos.</div>';
+  const dias=D.ultimaCopia?Math.floor((new Date(hoy())-new Date(D.ultimaCopia))/864e5):null;
+  if((D.gastos.length||D.ingresos.length)&&(dias===null||dias>7))a+='<div class="card alert">'+(dias===null?'Nunca has hecho':'Hace '+dias+' días no haces')+' una copia de seguridad. Ve a Reportes.</div>';
   $('alertas').innerHTML=a;
-  // gastos
-  $('v-gastos').innerHTML=D.gastos.filter(g=>!g.anulado).slice(-15).reverse().map(g=>'<div class="row"><span>'+g.fecha.slice(5)+' · '+g.categoria+(g.hormiga?' <span class="pill h">hormiga</span>':'')+'<br><span class="mute">'+(g.nota||'')+' ('+nombreB(g.origen)+')</span></span><span>'+fmt(g.monto)+' <button class="small sec" onclick="borrarGasto(\''+g.id+'\')">✕</button></span></div>').join('')||'<span class="mute">Sin gastos todavía.</span>';
-  // origenes
-  $('g-origen').innerHTML=['sueldo','ss',...c.metas.map(x=>x.id),'tanque'].map(b=>'<option value="'+b+'">'+nombreB(b)+'</option>').join('');
-  renderResumen();
+  // chips de categorías
+  $('g-chips').innerHTML=GRUPOS.map(g=>'<h3 class="g-'+g.id+'"><span class="dot"></span>'+g.nombre+'</h3><div class="chips">'+g.subs.map(s=>'<button class="chip g-'+g.id+'" onclick="guardarGasto(\''+s+'\')">'+s+'</button>').join('')+'</div>').join('');
+  $('v-gastos').innerHTML=D.gastos.filter(g=>!g.anulado).slice(-15).reverse().map(g=>'<div class="row"><span class="g-'+g.grupo+'"><span class="dot"></span><span style="color:var(--ink)">'+g.fecha.slice(5)+' · '+g.categoria+(g.hormiga?' <span class="pill h">hormiga</span>':'')+'</span><br><span class="mute">'+esc(g.nota||'')+' ('+nombreB(g.origen)+')</span></span><span>'+fmt(g.monto)+' <button class="small sec" onclick="anularGasto(\''+g.id+'\')">✕</button></span></div>').join('')||'<span class="mute">Sin gastos todavía.</span>';
+  const sel=$('g-origen').value;
+  $('g-origen').innerHTML=['sueldo','ss',...c.metas.map(x=>x.id),'tanque'].map(b=>'<option value="'+b+'">'+esc(nombreB(b))+'</option>').join('');
+  if(sel)$('g-origen').value=sel;
+  renderReportes();
 }
-function resumenMensual(){
-  const r={};const k=f=>r[mes(f)]||(r[mes(f)]={mes:mes(f),ingresos:0,gastos:0,hormiga:0,n_hormiga:0});
-  D.ingresos.forEach(i=>k(i.fecha).ingresos+=i.monto);
-  D.gastos.filter(g=>!g.anulado).forEach(g=>{const x=k(g.fecha);x.gastos+=g.monto;if(g.hormiga){x.hormiga+=g.monto;x.n_hormiga++}});
-  return Object.values(r).sort((a,b)=>a.mes<b.mes?1:-1).map(x=>({...x,ahorro:x.ingresos-x.gastos,pct_hormiga:x.gastos?Math.round(x.hormiga/x.gastos*100):0}));
-}
-function renderResumen(){
+function renderReportes(){
   const R=resumenMensual();
-  $('v-resumen').innerHTML=R.length?'<table><tr><th>Mes</th><th class="n">Ingresos</th><th class="n">Gastos</th><th class="n">Hormiga</th></tr>'+R.map(x=>'<tr><td>'+x.mes+'</td><td class="n">'+fmt(x.ingresos)+'</td><td class="n">'+fmt(x.gastos)+'</td><td class="n">'+fmt(x.hormiga)+' ('+x.pct_hormiga+'%)</td></tr>').join('')+'</table>':'<span class="mute">Aún no hay datos.</span>';
+  $('v-resumen').innerHTML=R.length?'<table><tr><th>Mes</th><th class="n">Ingresos</th><th class="n">Gastos</th><th class="n">Hormiga</th><th class="n">Ahorro</th></tr>'+R.map(x=>'<tr><td>'+x.mes+'</td><td class="n">'+fmt(x.ingresos)+'</td><td class="n">'+fmt(x.gastos)+'</td><td class="n">'+fmt(x.hormiga)+' ('+x.pct_hormiga+'%)</td><td class="n">'+fmt(x.ahorrado)+'</td></tr>').join('')+'</table>':'<span class="mute">Aún no hay datos.</span>';
+  $('v-cierres').innerHTML=D.cierres.length?D.cierres.slice().reverse().map(c=>'<div class="row" style="display:block"><b>'+nombreMes(c.mes)+'</b> · meta '+fmt(c.meta_ahorro)+', ahorrado '+fmt(c.ahorrado)+'<div class="mute compromiso">"'+esc(c.mejora)+'"</div></div>').join(''):'<span class="mute">Tu primer cierre aparecerá al empezar el próximo mes.</span>';
+  $('v-ultcopia').textContent=D.ultimaCopia?'Última copia: '+D.ultimaCopia:'Aún no has hecho ninguna copia.';
 }
 
-// Ajustes
+// ---------- Ajustes ----------
 function renderAjustes(){
-  const c=D.config;$('c-sueldo').value=c.sueldo;$('c-hormiga').value=c.hormiga;$('c-ss').value=c.ss;$('c-colchon').value=c.colchon;
-  $('c-metas').innerHTML=c.metas.map((m,i)=>'<div class="card" style="background:#fafaf7"><label>Nombre</label><input data-i="'+i+'" data-k="nombre" value="'+m.nombre+'"><div class="grid2"><div><label>% del excedente</label><input type="number" data-i="'+i+'" data-k="pct" value="'+m.pct+'"></div><div><label>Meta COP (0 = sin tope)</label><input type="number" data-i="'+i+'" data-k="meta" value="'+m.meta+'"></div></div></div>').join('');
+  const c=D.config;$('c-sueldo').value=c.sueldo;$('c-hormiga').value=c.hormiga;$('c-umbral').value=c.umbral;$('c-ss').value=c.ss;$('c-colchon').value=c.colchon;
+  $('c-metas').innerHTML=c.metas.map((m,i)=>'<div class="card" style="background:#fafaf7"><label>Nombre</label><input data-i="'+i+'" data-k="nombre" value="'+esc(m.nombre)+'"><div class="grid2"><div><label>% del ahorro</label><input type="number" data-i="'+i+'" data-k="pct" value="'+m.pct+'"></div><div><label>Meta COP (0 = sin tope)</label><input type="number" data-i="'+i+'" data-k="meta" value="'+m.meta+'"></div></div></div>').join('');
 }
 function guardarAjustes(){
   const c=D.config;D.historialConfig.push(JSON.parse(JSON.stringify(c)));
-  c.sueldo=+$('c-sueldo').value;c.hormiga=+$('c-hormiga').value;c.ss=+$('c-ss').value;c.colchon=+$('c-colchon').value;
+  c.sueldo=+$('c-sueldo').value;c.hormiga=+$('c-hormiga').value;c.umbral=+$('c-umbral').value;c.ss=+$('c-ss').value;c.colchon=+$('c-colchon').value;
   document.querySelectorAll('#c-metas input').forEach(el=>{const m=c.metas[el.dataset.i];m[el.dataset.k]=el.dataset.k==='nombre'?el.value:+el.value});
   c.version++;c.desde=hoy();save();render();alert('Ajustes guardados (regla v'+c.version+').');
 }
 
-// Exportar
+// ---------- Exportar ----------
 function csv(nombre,filas){
   if(!filas.length)return alert('No hay datos para exportar.');
-  const cols=Object.keys(filas[0]);
-  const esc=v=>{if(typeof v==='number')return String(v);v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const txt='\ufeff'+cols.join(';')+'\n'+filas.map(f=>cols.map(c=>esc(f[c])).join(';')).join('\n');
+  const cols=[...new Set(filas.flatMap(f=>Object.keys(f)))];
+  const e=v=>{if(typeof v==='number')return String(v);v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const txt='﻿'+cols.join(';')+'\n'+filas.map(f=>cols.map(c=>e(f[c])).join(';')).join('\n');
   bajar(nombre+'_'+hoy()+'.csv',txt,'text/csv;charset=utf-8');
 }
 function bajar(n,txt,tipo){const b=new Blob([txt],{type:tipo});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('x-ingresos').onclick=()=>csv('ingresos',D.ingresos.map(i=>({id:i.id,fecha:i.fecha,monto:i.monto,fuente:i.fuente,retencion:i.retencion,regla_version:i.regla})));
-$('x-gastos').onclick=()=>csv('gastos',D.gastos.map(g=>({id:g.id,fecha:g.fecha,monto:g.monto,categoria:g.categoria,nota:g.nota,hormiga:g.hormiga?'SI':'NO',sale_de:nombreB(g.origen),anulado:g.anulado?'SI':'NO'})));
+$('x-gastos').onclick=()=>csv('gastos',D.gastos.map(g=>({id:g.id,fecha:g.fecha,monto:g.monto,tipo_kakebo:nombreG(g.grupo),categoria:g.categoria,nota:g.nota,hormiga:g.hormiga?'SI':'NO',sale_de:nombreB(g.origen),anulado:g.anulado?'SI':'NO'})));
 $('x-mov').onclick=()=>csv('movimientos',D.movimientos.map(m=>({id:m.id,fecha:m.fecha,origen:nombreB(m.origen),destino:nombreB(m.destino),monto:m.monto,concepto:m.concepto,referencia:m.ref,regla_version:m.regla})));
 $('x-mes').onclick=()=>csv('resumen_mensual',resumenMensual());
-$('x-backup').onclick=()=>bajar('mitanque_copia_'+hoy()+'.json',JSON.stringify(D,null,1),'application/json');
-$('x-restore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.config||!d.movimientos)throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Seguir?')){D=d;save();render();renderAjustes();alert('Copia restaurada.')}}catch(x){alert('Archivo no válido.')}};r.readAsText(f)};
+$('x-kakebo').onclick=()=>csv('kakebo',[
+  ...D.planes.map(p=>({registro:'Plan del mes',periodo:p.mes,fecha:p.fecha,meta_ahorro:p.ahorro,apartado:p.apartado})),
+  ...D.revisiones.map(r=>({registro:'Revisión semanal',periodo:r.semana,fecha:r.fecha,hormiga:r.hormiga,texto:r.compromiso})),
+  ...D.cierres.map(c=>({registro:'Cierre de mes',periodo:c.mes,fecha:c.fecha,ingresos:c.ingresos,meta_ahorro:c.meta_ahorro,apartado:c.ahorrado,gastos:c.gastos,necesidades:c.necesidades,deseos:c.deseos,cultura:c.cultura,extras:c.extras,hormiga:c.hormiga,texto:c.mejora}))]);
+$('x-backup').onclick=()=>{D.ultimaCopia=hoy();save();bajar('mitanque_copia_'+hoy()+'.json',JSON.stringify(D,null,1),'application/json');render()};
+$('x-restore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.config||!d.movimientos)throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Seguir?')){localStorage.setItem(KEY,JSON.stringify(d));D=load();save();render();renderAjustes();alert('Copia restaurada.')}}catch(x){alert('Archivo no válido.')}};r.readAsText(f)};
 
-// Navegación y eventos
-function go(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(t==='ajustes')renderAjustes();window.scrollTo(0,0)}
+// ---------- Navegación ----------
+function go(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));if(t==='ajustes')renderAjustes();if(t==='gasto')setTimeout(()=>$('g-monto').focus(),50);window.scrollTo(0,0)}
 document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.t)});
 $('i-monto').oninput=()=>{const m=+$('i-monto').value;if(!m){$('i-prev').innerHTML='<span class="mute">Escribe el monto para ver el reparto.</span>';return}const p=previewIngreso(m);$('i-prev').innerHTML='<div class="row"><span>Seguridad social e impuestos ('+D.config.ss+'%)</span><b>'+fmt(p.ss)+'</b></div><div class="row"><span>Al tanque</span><b>'+fmt(p.tanque)+'</b></div>'};
-$('b-ingreso').onclick=registrarIngreso;$('b-gasto').onclick=registrarGasto;$('b-sueldo').onclick=pagarSueldo;$('b-excedente').onclick=repartirExcedente;
+$('g-monto').oninput=actualizarAuto;$('g-hormiga').onchange=actualizarAuto;
+$('b-ingreso').onclick=registrarIngreso;$('b-sueldo').onclick=pagarSueldo;$('b-excedente').onclick=repartirExcedente;
 $('c-guardar').onclick=guardarAjustes;
 $('c-addmeta').onclick=()=>{D.config.metas.push({id:uid(),nombre:'Nueva meta',pct:0,meta:0});save();renderAjustes()};
-$('g-cat').innerHTML=CATS.map(c=>'<option>'+c+'</option>').join('');
 $('i-fecha').value=hoy();$('g-fecha').value=hoy();
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
